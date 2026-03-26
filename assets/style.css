@@ -1,0 +1,69 @@
+@import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap');
+
+:root{
+  --bg:#f4fbf7;
+  --card:#fff;
+  --text:#0f172a;
+  --muted:#64748b;
+  --line:#dbe7df;
+
+  /* โทนเขียว */
+  --primary:#16a34a;
+  --danger:#dc2626;
+  --ok:#16a34a;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family: "TH Sarabun New","Sarabun",system-ui,sans-serif;
+}
+.container{max-width:1050px; margin:24px auto; padding:0 16px;}
+.topbar{
+  display:flex; justify-content:space-between; align-items:center;
+  padding:14px 16px; border:1px solid #cfe7d7; background:var(--card); border-radius:14px;
+}
+.brand{font-weight:800; font-size:18px}
+.nav a{margin-left:10px; text-decoration:none; color:var(--primary); font-weight:700}
+.nav a:hover{ text-decoration: underline; }
+.card{
+  margin-top:16px; background:var(--card); border:1px solid var(--line);
+  border-radius:14px; padding:16px;
+}
+.grid{display:grid; gap:12px}
+.grid-2{grid-template-columns:1fr 1fr}
+.grid-3{grid-template-columns:repeat(3,1fr)}
+@media (max-width:800px){.grid-2,.grid-3{grid-template-columns:1fr}}
+label{display:block; font-weight:700; margin-bottom:6px}
+input,select,button,textarea{
+  width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:12px;
+  font-family:inherit; font-size:15px;
+}
+button{
+  cursor:pointer; background:var(--primary); color:#fff; border:none; font-weight:800;
+}
+button:hover{ filter: brightness(0.95); }
+button.secondary{background:#0f172a}
+button.ghost{background:transparent; color:var(--primary); border:1px solid var(--line)}
+.badge{display:inline-block; padding:4px 8px; border-radius:999px; font-weight:800; font-size:12px;}
+.badge.ok{background:#dcfce7; color:#166534}
+.badge.no{background:#fee2e2; color:#991b1b}
+.badge.wait{background:#fef9c3; color:#854d0e}
+.table{width:100%; border-collapse:collapse}
+.table th,.table td{border-bottom:1px solid var(--line); padding:10px; text-align:left; vertical-align:top}
+.small{color:var(--muted); font-size:13px}
+.hr{height:1px; background:var(--line); margin:12px 0}
+.court-map{
+  border:1px dashed var(--line); border-radius:14px; padding:12px; background:#fafafa;
+}
+.courts{
+  display:grid; grid-template-columns:repeat(6,1fr); gap:8px;
+}
+.court{
+  border:1px solid var(--line); border-radius:12px; padding:10px; text-align:center; font-weight:800;
+  background:#fff;
+}
+.court.busy{background:#fee2e2; border-color:#fecaca}
+.court.free{background:#dcfce7; border-color:#bbf7d0}
+.notice{padding:10px 12px; border-radius:12px; background:#ecfdf5; border:1px solid #bbf7d0}
+.error{padding:10px 12px; border-radius:12px; background:#fef2f2; border:1px solid #fecaca; color:#991b1b}

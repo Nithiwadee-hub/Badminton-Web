@@ -1,0 +1,50 @@
+<!doctype html><html lang="th"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>เจ้าหน้าที่สนาม</title><link rel="stylesheet" href="assets/style.css">
+</head><body onload="initSeed(); const u=requireLogin(); if(u.role!=='STAFF')location.href='dashboard.html'; renderTopbar();">
+<div class="container">
+  <div class="topbar">
+    <div class="brand">เจ้าหน้าที่สนาม (ตรวจเช็คหน้างาน)</div>
+    <div class="nav"><span id="who" class="small"></span><a href="#" onclick="logout()">ออกจากระบบ</a></div>
+  </div>
+
+  <div class="card">
+    <h2>ตรวจสอบการจอง</h2>
+    <div class="grid grid-2">
+      <div>
+        <label>เลขที่การจอง</label>
+        <input id="bid" placeholder="B_...">
+      </div>
+      <div>
+        <label>การทำงาน</label>
+        <button onclick="verify()">ตรวจสอบ</button>
+      </div>
+    </div>
+    <div class="hr"></div>
+    <div id="result"></div>
+  </div>
+</div>
+
+<script src="assets/app.js"></script>
+<script>
+function verify(){
+  const id = $("#bid").value.trim();
+  const b = getStore("bookings", []).find(x=>x.bookingId===id);
+  if(!b){ $("#result").innerHTML = `<div class="error">ไม่พบการจอง</div>`; return; }
+
+  const c = getStore("courts", []).find(x=>x.courtId===b.courtId);
+  const g = getStore("gyms", []).find(x=>x.gymId===c.gymId);
+  const u = getStore("users", []).find(x=>x.userId===b.userId);
+
+  const ok = (b.status==="PAID" || b.status==="CONFIRMED");
+  $("#result").innerHTML = `
+    <table class="table">
+      <tr><th>ผู้จอง</th><td>${u.name}</td></tr>
+      <tr><th>ยิม/คอร์ด</th><td>${g.name} / คอร์ด ${c.courtNo}</td></tr>
+      <tr><th>วันเวลา</th><td>${b.date} ${b.startTime}-${b.endTime}</td></tr>
+      <tr><th>สถานะ</th><td>${ok?`<span class="badge ok">ผ่าน</span>`:`<span class="badge no">ไม่ผ่าน</span>`} (${b.status})</td></tr>
+    </table>
+  `;
+}
+</script>
+</body></html>

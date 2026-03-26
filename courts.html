@@ -1,0 +1,125 @@
+<!doctype html><html lang="th"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>สถานะคอร์ด</title><link rel="stylesheet" href="assets/style.css">
+</head><body onload="initSeed(); requireLogin(); renderTopbar(); initPage();">
+<div class="container">
+  <div class="topbar">
+    <div class="brand">สถานะคอร์ดว่าง-ไม่ว่าง (Real-time)</div>
+    <div class="nav">
+      <span id="who" class="small"></span>
+      <a href="dashboard.html">กลับ</a>
+      <a href="mybookings.html">การจองของฉัน</a>
+      <a href="#" onclick="logout()">ออกจากระบบ</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div id="gymInfo" class="notice"></div>
+
+    <div class="grid grid-3">
+      <div>
+        <label>วันที่</label>
+        <input id="date" type="date">
+      </div>
+      <div>
+        <label>เวลาเริ่ม</label>
+        <input id="start" type="time">
+      </div>
+      <div>
+        <label>เวลาเลิก (1 ชั่วโมงถัดไป)</label>
+        <input id="end" type="time">
+      </div>
+    </div>
+
+    <div class="hr"></div>
+
+    <div class="grid grid-2">
+      <div class="court-map">
+        <b>ผังสนาม/รูปสนาม</b>
+        <div id="gymImg" class="small" style="margin-top:8px"></div>
+      </div>
+      <div class="court-map">
+        <b>เลือกคอร์ด</b>
+        <div id="courts" class="courts" style="margin-top:10px"></div>
+        <p class="small">สีเขียว=ว่าง | สีแดง=ไม่ว่าง</p>
+      </div>
+    </div>
+
+    <p id="msg" class="small"></p>
+  </div>
+</div>
+
+<script src="assets/app.js"></script>
+<script>
+let timer=null;
+
+function initPage(){
+  const sel = getStore("selectedGym", null);
+  if(!sel){ location.href="dashboard.html"; return; }
+  const gym = getStore("gyms", []).find(g=>g.gymId===sel.gymId);
+  $("#gymInfo").innerHTML = `<b>${gym.name}</b> เวลาเปิด ${gym.open}-${gym.close} | (เลือกวัน/เวลาเพื่อดูคอร์ดว่าง)`;
+$("#gymImg").innerHTML =
+  `<img src="${gym.img}" alt="${gym.name}"
+        style="width:100%; height:220px; object-fit:cover;
+               border-radius:12px; border:1px solid var(--line);">`;
+
+  const d = new Date();
+  $("#date").value = d.toISOString().slice(0,10);
+  $("#start").value = gym.open;
+  $("#end").value = addHour(gym.open);
+
+  $("#date").onchange = render;
+  $("#start").onchange = syncEnd;
+  $("#end").onchange = render;
+
+  render();
+  timer = setInterval(render, 2000); 
+}
+
+function addHour(t){
+  const m = timeToMin(t)+60;
+  const hh = String(Math.floor(m/60)).padStart(2,"0");
+  const mm = String(m%60).padStart(2,"0");
+  return `${hh}:${mm}`;
+}
+function syncEnd(){
+  $("#end").value = addHour($("#start").value);
+  render();
+}
+
+function render(){
+  const sel = getStore("selectedGym", null);
+  const gym = getStore("gyms", []).find(g=>g.gymId===sel.gymId);
+  const date = $("#date").value;
+  const start = $("#start").value;
+  const end = $("#end").value;
+
+  if(!isWithinGymHours(gym, start, end)){
+    $("#msg").className="error";
+    $("#msg").textContent = "เวลาอยู่นอกช่วงให้บริการของยิมนี้";
+  }else{
+    $("#msg").className="small"; $("#msg").textContent="";
+  }
+
+  const courts = getStore("courts", []).filter(c=>c.gymId===gym.gymId && c.active);
+  $("#courts").style.gridTemplateColumns = `repeat(${gym.courts>=9?6:6},1fr)`;
+
+  $("#courts").innerHTML = courts.map(c=>{
+    const busy = bookingConflicts({courtId:c.courtId, date, startTime:start, endTime:end});
+    const cls = busy ? "court busy":"court free";
+    return `<div class="${cls}" onclick="pick('${c.courtId}', ${busy})">คอร์ด ${c.courtNo}</div>`;
+  }).join("");
+}
+
+function pick(courtId, busy){
+  if(busy) return;
+  setStore("draftBooking", {
+    courtId,
+    date: $("#date").value,
+    startTime: $("#start").value,
+    endTime: $("#end").value
+  });
+  location.href="booking.html";
+}
+</script>
+</body></html>

@@ -1,0 +1,46 @@
+<!doctype html><html lang="th"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>สมัครสมาชิก</title>
+<link rel="stylesheet" href="assets/style.css">
+</head><body onload="initSeed(); renderTopbar();">
+<div class="container">
+  <div class="topbar">
+    <div class="brand">สมัครสมาชิก</div>
+    <div class="nav"><a href="index.html">กลับไปหน้าเข้าสู่ระบบ</a></div>
+  </div>
+
+  <div class="card">
+    <h2>ข้อมูลผู้ใช้งาน</h2>
+    <div class="grid grid-2">
+      <div><label>ชื่อ-สกุล</label><input id="name"></div>
+      <div><label>รหัสนิสิต (ถ้ามี)</label><input id="sid"></div>
+      <div><label>อีเมล</label><input id="email"></div>
+      <div><label>เบอร์โทร</label><input id="phone"></div>
+      <div><label>รหัสผ่าน</label><input id="pw" type="password"></div>
+      <div><label>ยืนยันรหัสผ่าน</label><input id="pw2" type="password"></div>
+    </div>
+    <div class="hr"></div>
+    <button onclick="doReg()">สมัครสมาชิก</button>
+    <p id="msg" class="small"></p>
+  </div>
+</div>
+
+<script src="assets/app.js"></script>
+<script>
+function doReg(){
+  if($("#pw").value !== $("#pw2").value){
+    $("#msg").className="error"; $("#msg").textContent="รหัสผ่านไม่ตรงกัน"; return;
+  }
+  const r = register({
+    name: $("#name").value.trim(),
+    email: $("#email").value.trim(),
+    phone: $("#phone").value.trim(),
+    password: $("#pw").value,
+    studentId: $("#sid").value.trim()
+  });
+  if(!r.ok){ $("#msg").className="error"; $("#msg").textContent=r.msg; return; }
+  setSession(r.user.userId);
+  location.href="dashboard.html";
+}
+</script>
+</body></html>

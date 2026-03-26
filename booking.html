@@ -1,0 +1,64 @@
+<!doctype html><html lang="th"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ยืนยันการจอง</title><link rel="stylesheet" href="assets/style.css">
+</head><body onload="initSeed(); const u=requireLogin(); renderTopbar(); load(u);">
+<div class="container">
+  <div class="topbar">
+    <div class="brand">ยืนยันการจอง</div>
+    <div class="nav">
+      <span id="who" class="small"></span>
+      <a href="courts.html">กลับ</a>
+      <a href="#" onclick="logout()">ออกจากระบบ</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div id="summary" class="notice"></div>
+    <div class="hr"></div>
+    <button onclick="confirmBooking()">ยืนยันการจอง</button>
+    <p id="msg" class="small"></p>
+  </div>
+</div>
+
+<script src="assets/app.js"></script>
+<script>
+let user=null, draft=null, gym=null, court=null;
+
+function load(u){
+  user=u;
+  draft = getStore("draftBooking", null);
+  const sel = getStore("selectedGym", null);
+  if(!draft || !sel){ location.href="dashboard.html"; return; }
+  gym = getStore("gyms", []).find(g=>g.gymId===sel.gymId);
+  court = getStore("courts", []).find(c=>c.courtId===draft.courtId);
+
+  const amount = calcAmount(1);
+  const mustPay = needsPayment(draft.startTime);
+  $("#summary").innerHTML = `
+    <b>สรุปรายการ</b><br>
+    ยิม: ${gym.name} | คอร์ด: ${court.courtNo}<br>
+    วันที่: ${draft.date} | เวลา: ${draft.startTime}-${draft.endTime}<br>
+    ราคา: ${amount} บาท (50 บาท/ชั่วโมง)<br>
+    เงื่อนไข: ${mustPay ? "<span class='badge wait'>ต้องชำระเงิน</span>" : "<span class='badge ok'>ไม่ต้องชำระเงิน</span>"}
+  `;
+}
+
+function confirmBooking(){
+  const r = createBooking({
+    userId: user.userId,
+    courtId: draft.courtId,
+    date: draft.date,
+    startTime: draft.startTime,
+    endTime: draft.endTime
+  });
+  if(!r.ok){ $("#msg").className="error"; $("#msg").textContent=r.msg; return; }
+
+  setStore("lastBooking", {bookingId:r.booking.bookingId});
+  if(r.mustPay){
+    location.href="payment.html";
+  }else{
+    location.href="receipt.html";
+  }
+}
+</script>
+</body></html>

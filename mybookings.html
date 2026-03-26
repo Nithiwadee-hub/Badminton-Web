@@ -1,0 +1,52 @@
+<!doctype html><html lang="th"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>การจองของฉัน</title><link rel="stylesheet" href="assets/style.css">
+</head><body onload="initSeed(); const u=requireLogin(); renderTopbar(); load(u);">
+<div class="container">
+  <div class="topbar">
+    <div class="brand">การจองของฉัน</div>
+    <div class="nav">
+      <span id="who" class="small"></span>
+      <a href="dashboard.html">หน้าเลือกยิม</a>
+      <a href="#" onclick="logout()">ออกจากระบบ</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <table class="table" id="tb"></table>
+  </div>
+</div>
+
+<script src="assets/app.js"></script>
+<script>
+function statusBadge(s){
+  if(s==="PAID") return `<span class="badge ok">ชำระแล้ว</span>`;
+  if(s==="CONFIRMED") return `<span class="badge ok">ยืนยันแล้ว</span>`;
+  if(s==="PENDING_PAY") return `<span class="badge wait">รอชำระ</span>`;
+  return `<span class="badge no">${s}</span>`;
+}
+
+function load(u){
+  const bookings = getStore("bookings", []).filter(b=>b.userId===u.userId).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+  $("#tb").innerHTML = `
+    <tr><th>เลขที่</th><th>ยิม/คอร์ด</th><th>วันเวลา</th><th>จำนวนเงิน</th><th>สถานะ</th><th></th></tr>
+    ${bookings.map(b=>{
+      const c = getStore("courts", []).find(x=>x.courtId===b.courtId);
+      const g = getStore("gyms", []).find(x=>x.gymId===c.gymId);
+      return `<tr>
+        <td>${b.bookingId}</td>
+        <td>${g.name} / คอร์ด ${c.courtNo}</td>
+        <td>${b.date} ${b.startTime}-${b.endTime}</td>
+        <td>${b.amount}</td>
+        <td>${statusBadge(b.status)}</td>
+        <td><button class="ghost" onclick="openReceipt('${b.bookingId}')">เปิดหลักฐาน</button></td>
+      </tr>`;
+    }).join("")}
+  `;
+}
+function openReceipt(id){
+  setStore("lastBooking",{bookingId:id});
+  location.href="receipt.html";
+}
+</script>
+</body></html>

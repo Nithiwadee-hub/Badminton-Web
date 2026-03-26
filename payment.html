@@ -1,0 +1,54 @@
+<!doctype html><html lang="th"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ชำระเงิน</title><link rel="stylesheet" href="assets/style.css">
+</head><body onload="initSeed(); requireLogin(); renderTopbar(); load();">
+<div class="container">
+  <div class="topbar">
+    <div class="brand">ชำระเงิน</div>
+    <div class="nav"><span id="who" class="small"></span><a href="#" onclick="logout()">ออกจากระบบ</a></div>
+  </div>
+
+  <div class="card">
+    <div id="payInfo" class="notice"></div>
+    <div class="hr"></div>
+    <div class="grid grid-2">
+      <div>
+        <label>ช่องทางชำระเงิน</label>
+        <select id="method">
+          <option value="QR">QR Code</option>
+        </select>
+      </div>
+      <div>
+  <label>QR Code สำหรับชำระเงิน</label>
+  <img src="assets/img/qr.png" alt="QR Code"
+       style="width:100%; max-width:260px; border-radius:12px; border:1px solid var(--line); background:#fff; padding:10px;">
+  <div class="small">*ตัวอย่าง QR (สำหรับเดโม/รายงาน)</div>
+</div>
+    <div class="hr"></div>
+    <button onclick="pay()">ยืนยันชำระเงิน</button>
+    <p id="msg" class="small"></p>
+  </div>
+</div>
+
+<script src="assets/app.js"></script>
+<script>
+let bookingId=null;
+
+function load(){
+  bookingId = getStore("lastBooking", null)?.bookingId;
+  if(!bookingId){ location.href="dashboard.html"; return; }
+  const b = getStore("bookings", []).find(x=>x.bookingId===bookingId);
+  $("#payInfo").innerHTML = `
+    <b>ยอดชำระ</b> ${b.amount} บาท<br>
+    สถานะก่อนชำระ: <span class="badge wait">${b.status}</span><br>
+    หมายเลขการจอง: ${b.bookingId}
+  `;
+}
+
+function pay(){
+  const r = markPaid(bookingId, $("#method").value);
+  if(!r.ok){ $("#msg").className="error"; $("#msg").textContent=r.msg; return; }
+  location.href="receipt.html";
+}
+</script>
+</body></html>

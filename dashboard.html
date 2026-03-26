@@ -1,0 +1,43 @@
+<!doctype html><html lang="th"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>เลือกยิม</title><link rel="stylesheet" href="assets/style.css">
+</head><body onload="initSeed(); requireLogin(); renderTopbar(); loadGyms();">
+<div class="container">
+  <div class="topbar">
+    <div class="brand">หน้าเลือกยิม</div>
+    <div class="nav">
+      <span id="who" class="small"></span>
+      <a href="mybookings.html">การจองของฉัน</a>
+      <a href="#" onclick="logout()">ออกจากระบบ</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>เลือกยิมเพื่อจองคอร์ด</h2>
+    <div id="gyms" class="grid grid-2"></div>
+  </div>
+</div>
+
+<script src="assets/app.js"></script>
+<script>
+function loadGyms(){
+  const gyms = getStore("gyms", []);
+  document.querySelector("#gyms").innerHTML = gyms.map(g=>`
+    <div class="card">
+      <h3>${g.name}</h3>
+      <img src="${g.img}" alt="${g.name}"
+           style="width:100%; height:180px; object-fit:cover; border-radius:12px; border:1px solid var(--line);">
+      <div style="height:10px"></div>
+      <div class="small">เวลาเปิด: ${g.open} - ${g.close}</div>
+      <div class="small">จำนวนคอร์ด: ${g.courts}</div>
+      <div class="hr"></div>
+      <button onclick="go('${g.gymId}')">ดูคอร์ดว่าง/จอง</button>
+    </div>
+  `).join("");
+}
+function go(gymId){
+  setStore("selectedGym", {gymId});
+  location.href="courts.html";
+}
+</script>
+</body></html>

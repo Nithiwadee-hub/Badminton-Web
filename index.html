@@ -1,0 +1,45 @@
+<!doctype html><html lang="th"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>เข้าสู่ระบบ | จองคอร์ดแบดมินตัน</title>
+<link rel="stylesheet" href="assets/style.css">
+</head><body onload="initSeed(); renderTopbar();">
+<div class="container">
+  <div class="topbar">
+    <div class="brand">ระบบจองคอร์ดแบดมินตันออนไลน์ มก.กำแพงแสน</div>
+    <div class="nav"><span id="who" class="small"></span></div>
+  </div>
+
+  <div class="card">
+    <h2>เข้าสู่ระบบ</h2>
+    <div class="grid grid-2">
+      <div>
+        <label>อีเมล</label>
+        <input id="email" placeholder="example@ku.ac.th">
+      </div>
+      <div>
+        <label>รหัสผ่าน</label>
+        <input id="pw" type="password" placeholder="••••••••">
+      </div>
+    </div>
+    <div class="hr"></div>
+    <button onclick="doLogin()">เข้าสู่ระบบ</button>
+    <button class="ghost" onclick="location.href='register.html'">สมัครสมาชิก</button>
+    <p id="msg" class="small"></p>
+
+    <div class="notice">
+      บัญชีทดสอบ: admin@ku.ac.th / admin (ADMIN) | staff@ku.ac.th / staff (STAFF)
+    </div>
+  </div>
+</div>
+
+<script src="assets/app.js"></script>
+<script>
+function doLogin(){
+  const r = login($("#email").value.trim(), $("#pw").value);
+  if(!r.ok){ $("#msg").className="error"; $("#msg").textContent=r.msg; return; }
+  if(r.user.role==="ADMIN") location.href="admin.html";
+  else if(r.user.role==="STAFF") location.href="staff.html";
+  else location.href="dashboard.html";
+}
+</script>
+</body></html>

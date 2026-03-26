@@ -1,0 +1,53 @@
+<!doctype html><html lang="th"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ใบเสร็จ/หลักฐาน</title><link rel="stylesheet" href="assets/style.css">
+</head><body onload="initSeed(); const u=requireLogin(); renderTopbar(); load(u);">
+<div class="container">
+  <div class="topbar">
+    <div class="brand">ใบเสร็จ/หลักฐานการจอง</div>
+    <div class="nav">
+      <span id="who" class="small"></span>
+      <a href="dashboard.html">หน้าเลือกยิม</a>
+      <a href="mybookings.html">การจองของฉัน</a>
+      <a href="#" onclick="logout()">ออกจากระบบ</a>
+    </div>
+  </div>
+
+  <div class="card" id="ticket"></div>
+</div>
+
+<script src="assets/app.js"></script>
+<script>
+function load(u){
+  const bookingId = getStore("lastBooking", null)?.bookingId;
+  if(!bookingId){ location.href="dashboard.html"; return; }
+  const b = getStore("bookings", []).find(x=>x.bookingId===bookingId);
+  const court = getStore("courts", []).find(c=>c.courtId===b.courtId);
+  const gym = getStore("gyms", []).find(g=>g.gymId===court.gymId);
+  const p = getStore("payments", []).find(p=>p.bookingId===bookingId);
+
+  const payBadge = (b.status==="PAID") ? `<span class="badge ok">ชำระแล้ว</span>` :
+                   (b.status==="CONFIRMED") ? `<span class="badge ok">ยืนยันแล้ว</span>` :
+                   `<span class="badge wait">รอชำระ</span>`;
+
+  $("#ticket").innerHTML = `
+    <h2>หลักฐานการจอง</h2>
+    <div class="notice">
+      แสดงหน้านี้ต่อเจ้าหน้าที่สนามเพื่อยืนยันการจอง
+    </div>
+    <div class="hr"></div>
+    <table class="table">
+      <tr><th>เลขที่การจอง</th><td><b>${b.bookingId}</b></td></tr>
+      <tr><th>ผู้จอง</th><td>${u.name}</td></tr>
+      <tr><th>ยิม / คอร์ด</th><td>${gym.name} / คอร์ด ${court.courtNo}</td></tr>
+      <tr><th>วันเวลา</th><td>${b.date} ${b.startTime}-${b.endTime}</td></tr>
+      <tr><th>จำนวนเงิน</th><td>${b.amount} บาท</td></tr>
+      <tr><th>สถานะ</th><td>${payBadge}</td></tr>
+      <tr><th>เลขอ้างอิง</th><td>${p?.referenceNo || "-"}</td></tr>
+    </table>
+    <div class="hr"></div>
+    <button class="secondary" onclick="window.print()">พิมพ์/แคปหน้าจอ</button>
+  `;
+}
+</script>
+</body></html>

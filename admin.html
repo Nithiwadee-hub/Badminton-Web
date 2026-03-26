@@ -1,0 +1,155 @@
+<!doctype html><html lang="th"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ผู้ดูแลระบบ</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+
+<body onload="initSeed(); const u=requireLogin(); if(u.role!=='ADMIN')location.href='dashboard.html'; renderTopbar(); load();">
+
+<div class="container">
+
+  <div class="topbar">
+    <div class="brand">ผู้ดูแลระบบ (Admin)</div>
+    <div class="nav">
+      <span id="who" class="small"></span>
+      <a href="#" onclick="logout()">ออกจากระบบ</a>
+    </div>
+  </div>
+
+  <!-- ตั้งค่าราคา -->
+  <div class="card">
+    <h2>ตั้งค่าราคา/เงื่อนไขชำระเงิน</h2>
+    <div class="grid grid-2">
+      <div>
+        <label>ราคา/ชั่วโมง (บาท)</label>
+        <input id="price" type="number">
+      </div>
+      <div>
+        <label>เริ่มต้องชำระเงินตั้งแต่เวลา</label>
+        <input id="payfrom" type="time">
+      </div>
+    </div>
+    <div class="hr"></div>
+    <button onclick="savePricing()">บันทึก</button>
+    <p id="msg" class="small"></p>
+  </div>
+
+  <!-- รายงาน -->
+  <div class="card">
+    <h2>รายงานสรุป</h2>
+    <div id="report" class="notice"></div>
+  </div>
+
+  <!-- ตารางการจองทั้งหมด -->
+  <div class="card">
+    <h2>รายการจองทั้งหมด (Real-time)</h2>
+    <table class="table" id="bookingTable"></table>
+  </div>
+
+</div>
+
+<script src="assets/app.js"></script>
+<script>
+
+let timer=null;
+
+function load(){
+
+  // โหลด pricing
+  const p = getStore("pricing",{pricePerHour:50,payRequiredFrom:"16:00"});
+  $("#price").value = p.pricePerHour;
+  $("#payfrom").value = p.payRequiredFrom;
+
+  renderReport();
+  renderBookings();
+
+  if(!timer){
+    timer = setInterval(renderBookings, 3000); // รีเฟรชทุก 3 วิ
+  }
+}
+
+function renderReport(){
+  const bookings = getStore("bookings", []);
+  const paid = bookings.filter(b=>b.status==="PAID");
+  const sum = paid.reduce((a,b)=>a+b.amount,0);
+
+  $("#report").innerHTML = `
+    จำนวนการจองทั้งหมด: <b>${bookings.length}</b><br>
+    จำนวนที่ชำระแล้ว: <b>${paid.length}</b><br>
+    รายรับรวม (เฉพาะชำระแล้ว): <b>${sum}</b> บาท
+  `;
+}
+
+function renderBookings(){
+
+  const bookings = getStore("bookings", [])
+      .sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+
+  $("#bookingTable").innerHTML = `
+    <tr>
+      <th>เลขที่</th>
+      <th>ผู้จอง</th>
+      <th>ยิม/คอร์ด</th>
+      <th>วันเวลา</th>
+      <th>สถานะ</th>
+      <th>จัดการ</th>
+    </tr>
+    ${bookings.map(b=>{
+      const user = getStore("users",[]).find(u=>u.userId===b.userId);
+      const court = getStore("courts",[]).find(c=>c.courtId===b.courtId);
+      const gym = getStore("gyms",[]).find(g=>g.gymId===court.gymId);
+
+      return `
+      <tr>
+        <td>${b.bookingId}</td>
+        <td>${user?.name || "-"}</td>
+        <td>${gym.name} / คอร์ด ${court.courtNo}</td>
+        <td>${b.date} ${b.startTime}-${b.endTime}</td>
+        <td>${statusBadge(b.status)}</td>
+        <td>
+          ${b.status!=="CANCELLED"
+            ? `<button class="ghost" onclick="cancelBooking('${b.bookingId}')">ยกเลิก</button>`
+            : "-"}
+        </td>
+      </tr>
+      `;
+    }).join("")}
+  `;
+
+  renderReport();
+}
+
+function statusBadge(s){
+  if(s==="PAID") return `<span class="badge ok">ชำระแล้ว</span>`;
+  if(s==="CONFIRMED") return `<span class="badge ok">ยืนยันแล้ว</span>`;
+  if(s==="PENDING_PAY") return `<span class="badge wait">รอชำระ</span>`;
+  if(s==="CANCELLED") return `<span class="badge no">ยกเลิก</span>`;
+  return s;
+}
+
+function cancelBooking(id){
+
+  if(!confirm("ต้องการยกเลิกรายการนี้ใช่หรือไม่?")) return;
+
+  const bookings = getStore("bookings", []);
+  const b = bookings.find(x=>x.bookingId===id);
+  if(!b) return;
+
+  b.status = "CANCELLED";
+  setStore("bookings", bookings);
+
+  renderBookings();
+}
+
+function savePricing(){
+  setStore("pricing", {
+    pricePerHour:Number($("#price").value),
+    payRequiredFrom:$("#payfrom").value
+  });
+  $("#msg").textContent="บันทึกแล้ว";
+  renderReport();
+}
+
+</script>
+</body></html>
