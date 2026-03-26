@@ -1,4 +1,3 @@
-// ====== Helpers ======
 const $ = (s) => document.querySelector(s);
 const nowISO = () => new Date().toISOString();
 const uid = (p="ID") => `${p}_${Math.random().toString(16).slice(2)}_${Date.now()}`;
@@ -12,10 +11,10 @@ function setStore(key, val){ localStorage.setItem(key, JSON.stringify(val)); }
 function initSeed(){
   const gyms = getStore("gyms", null);
   if(!gyms){
-    setStore("gyms", [
-      {gymId:"G1", name:"ยิม 1", open:"10:00", close:"20:00", courts:6, img:"assets/img/gym1.jpg"},
-      {gymId:"G3", name:"ยิม 3", open:"16:00", close:"20:00", courts:11, img:"assets/img/gym3.jpg"}
-    ]);
+setStore("gyms", [
+  {gymId:"G1", name:"ยิม 1", open:"10:00", close:"20:00", courts:6, img:"assets/img/1gym.jpg"},
+  {gymId:"G3", name:"ยิม 3", open:"16:00", close:"20:00", courts:11, img:"assets/img/3gym.jpg"}
+]);
   }
   if(!getStore("courts", null)){
     const g = getStore("gyms", []);
